@@ -162,9 +162,9 @@ final class DietUp_Plugin {
 
     private function packages() {
         $defaults = array(
-            'online' => array('title' => 'پکیج آنلاین', 'old' => 9900000, 'price' => 990000, 'features' => array('دسترسی آنلاین به دوره')),
-            'certificate' => array('title' => 'پکیج آنلاین + گواهی', 'old' => 0, 'price' => 1490000, 'features' => array('دسترسی آنلاین به دوره', 'گواهی شرکت در دوره')),
-            'complete' => array('title' => 'پکیج کامل', 'old' => 12000000, 'price' => 2900000, 'features' => array('دسترسی آنلاین به دوره', 'فایل‌های آفلاین دوره', 'گواهی شرکت در دوره', 'جزوه کامل دوره')),
+            'online' => array('title' => 'پکیج آنلاین', 'old' => 9900000, 'price' => 990000, 'features' => array('دسترسی آنلاین به دوره'), 'visible' => 1),
+            'certificate' => array('title' => 'پکیج آنلاین + گواهی', 'old' => 0, 'price' => 1490000, 'features' => array('دسترسی آنلاین به دوره', 'گواهی شرکت در دوره'), 'visible' => 1),
+            'complete' => array('title' => 'پکیج کامل', 'old' => 12000000, 'price' => 2900000, 'features' => array('دسترسی آنلاین به دوره', 'فایل‌های آفلاین دوره', 'گواهی شرکت در دوره', 'جزوه کامل دوره'), 'visible' => 1),
         );
         $saved = get_option('dietup_packages_settings', array());
         if (is_array($saved)) {
@@ -173,6 +173,7 @@ final class DietUp_Plugin {
                     $defaults[$key]['title'] = sanitize_text_field($saved[$key]['title'] ?? $package['title']);
                     $defaults[$key]['price'] = max(0, absint($saved[$key]['price'] ?? $package['price']));
                     $defaults[$key]['old'] = max(0, absint($saved[$key]['old'] ?? $package['old']));
+                    $defaults[$key]['visible'] = array_key_exists('visible', $saved[$key]) ? (int) !empty($saved[$key]['visible']) : 1;
                     $features = $saved[$key]['features'] ?? $package['features'];
                     $defaults[$key]['features'] = is_array($features) ? array_values(array_filter(array_map('sanitize_text_field', $features))) : $package['features'];
                 }
@@ -315,7 +316,7 @@ final class DietUp_Plugin {
             $form_packages = $this->packages();
             $form_package_order = array('complete', 'certificate', 'online');
             foreach ($form_package_order as $key) :
-                if (!isset($form_packages[$key])) { continue; }
+                if (!isset($form_packages[$key]) || empty($form_packages[$key]['visible'])) { continue; }
                 $package = $form_packages[$key];
             ?>
                 <label class="dietup-package">
@@ -574,7 +575,7 @@ final class DietUp_Plugin {
         echo '<h2>تنظیم پکیج‌های دوره</h2><p>عنوان، قیمت و امکانات هر پکیج را ویرایش کنید. هر امکان را در یک خط بنویسید. قیمت‌ها به تومان هستند.</p>';
         echo '<table class="widefat striped" style="max-width:1000px;margin:12px 0 24px"><thead><tr><th>پکیج</th><th>عنوان</th><th>قیمت (تومان)</th><th>قیمت قبلی (اختیاری)</th><th>مشخصات (هر مورد یک خط)</th></tr></thead><tbody>';
         foreach ($this->packages() as $key=>$package) {
-            echo '<tr><td>'.esc_html($key).'</td><td><input class="regular-text" name="packages['.esc_attr($key).'][title]" value="'.esc_attr($package['title']).'"></td>';
+            echo '<tr><td>'.esc_html($key).'<br><label><input type="checkbox" name="packages['.esc_attr($key).'][visible]" value="1" '.checked(!empty($package['visible']), true, false).'> نمایش پکیج</label></td><td><input class="regular-text" name="packages['.esc_attr($key).'][title]" value="'.esc_attr($package['title']).'"></td>';
             echo '<td><input type="number" min="0" step="1" name="packages['.esc_attr($key).'][price]" value="'.esc_attr($package['price']).'"></td>';
             echo '<td><input type="number" min="0" step="1" name="packages['.esc_attr($key).'][old]" value="'.esc_attr($package['old']).'"></td>';
             echo '<td><textarea rows="4" class="large-text" name="packages['.esc_attr($key).'][features]">'.esc_textarea(implode("\n",$package['features'])).'</textarea></td></tr>';
@@ -663,6 +664,7 @@ final class DietUp_Plugin {
                 'price' => absint($input['price'] ?? $defaults['price']),
                 'old' => absint($input['old'] ?? $defaults['old']),
                 'features' => $features ?: $defaults['features'],
+                'visible' => isset($input['visible']) ? 1 : 0,
             );
             if ('' === $clean_packages[$key]['title']) { $clean_packages[$key]['title'] = $defaults['title']; }
         }
