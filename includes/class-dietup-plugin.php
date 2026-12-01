@@ -575,7 +575,7 @@ final class DietUp_Plugin {
         echo '<h2>تنظیم پکیج‌های دوره</h2><p>عنوان، قیمت و امکانات هر پکیج را ویرایش کنید. هر امکان را در یک خط بنویسید. قیمت‌ها به تومان هستند.</p>';
         echo '<table class="widefat striped" style="max-width:1000px;margin:12px 0 24px"><thead><tr><th>پکیج</th><th>عنوان</th><th>قیمت (تومان)</th><th>قیمت قبلی (اختیاری)</th><th>مشخصات (هر مورد یک خط)</th></tr></thead><tbody>';
         foreach ($this->packages() as $key=>$package) {
-            echo '<tr><td>'.esc_html($key).'<br><label><input type="checkbox" name="packages['.esc_attr($key).'][visible]" value="1" '.checked(!empty($package['visible']), true, false).'> نمایش پکیج</label></td><td><input class="regular-text" name="packages['.esc_attr($key).'][title]" value="'.esc_attr($package['title']).'"></td>';
+            echo '<tr><td>'.esc_html($key).'</td><td><input class="regular-text" name="packages['.esc_attr($key).'][title]" value="'.esc_attr($package['title']).'"><br><label><input type="checkbox" name="packages['.esc_attr($key).'][visible]" value="1" '.checked(!empty($package['visible']), true, false).'> نمایش این پکیج در فرم ثبت‌نام</label></td>';
             echo '<td><input type="number" min="0" step="1" name="packages['.esc_attr($key).'][price]" value="'.esc_attr($package['price']).'"></td>';
             echo '<td><input type="number" min="0" step="1" name="packages['.esc_attr($key).'][old]" value="'.esc_attr($package['old']).'"></td>';
             echo '<td><textarea rows="4" class="large-text" name="packages['.esc_attr($key).'][features]">'.esc_textarea(implode("\n",$package['features'])).'</textarea></td></tr>';
